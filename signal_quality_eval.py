@@ -18,15 +18,27 @@ from scipy.stats import kurtosis, skew
 
 class SignalQualityEvaluator:
     """Evaluate audio signal quality with advanced metrics"""
-    
+
+    # SNR is measured over 1-second windows, so shorter audio has no window
+    # to score and the metrics come back as NaN or crash inside librosa.
+    MIN_DURATION_SEC = 1.0
+
     def __init__(self, audio_file: str):
         self.audio_file = Path(audio_file)
         self.results = {}
-        
+
         # Load audio
         print(f"📂 Loading audio: {self.audio_file.name}")
         self.audio, self.sr = librosa.load(str(audio_file), sr=None, mono=True)
         self.duration = len(self.audio) / self.sr
+
+        if len(self.audio) == 0:
+            raise ValueError(f"Audio file is empty: {self.audio_file}")
+        if len(self.audio) <= int(self.MIN_DURATION_SEC * self.sr):
+            raise ValueError(
+                f"Audio too short to evaluate: {self.duration:.2f}s "
+                f"(need more than {self.MIN_DURATION_SEC:.1f}s): {self.audio_file}"
+            )
         print(f"✓ Duration: {self.duration:.2f}s, Sample rate: {self.sr} Hz\n")
     
     # =========================================

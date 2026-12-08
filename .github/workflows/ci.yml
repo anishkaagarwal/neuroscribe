@@ -28,3 +28,8 @@ jobs:
 
       - name: Secure Feature Vault smoke test
         run: python tests/test_lfv.py
+
+      - name: Signal quality evaluator tests
+        run: |
+          pip install scipy==1.16.3 librosa==0.11.0 soundfile==0.13.1 matplotlib pytest
+          python -m pytest tests/test_signal_quality_eval.py -q
