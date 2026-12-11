@@ -91,6 +91,56 @@ python tests/test_lfv.py   # Secure Feature Vault: store, retrieve, integrity ch
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs this on every push and pull request,
 along with a byte-compile and a `ruff` syntax check.
 
+## Troubleshooting & platform notes
+
+### FFmpeg not on `PATH`
+
+Recording doesn't need FFmpeg on `PATH`, because MoviePy uses the FFmpeg binary bundled
+with `imageio-ffmpeg`. Analysis does need it, in three places:
+
+- pydub chunking in `Transcript.py` prints `Couldn't find ffmpeg or avconv` and then
+  fails with `FileNotFoundError` on any file that isn't WAV.
+- Whisper and WhisperX call `ffmpeg` to load audio.
+- `prosody_extraction_2.py` calls `ffmpeg` to turn a video into a 16 kHz mono mp3.
+
+`app.py` runs the prosody script as a subprocess, so in the desktop app a missing FFmpeg
+shows up only as `⚠️ No prosody data generated`.
+
+To fix it, install FFmpeg (`winget install Gyan.FFmpeg`, `brew install ffmpeg` or
+`apt install ffmpeg`), open a new terminal, and check that `ffmpeg -version` runs.
+
+### Chrome and Selenium (meeting recorder)
+
+- `meet3.py` drives **Google Chrome**, so Chrome must be installed. Selenium 4.38 includes
+  Selenium Manager, which downloads a matching ChromeDriver on the first run. That first run
+  needs internet access. When offline or behind a proxy, put a `chromedriver` whose major
+  version matches Chrome on `PATH`.
+- If `CHROME_PROFILE_PATH` is set, close every Chrome window that uses that profile first.
+  Otherwise Chrome fails with `user data directory is already in use`.
+- `headless=True` starts a virtual display with PyVirtualDisplay, which needs Xvfb and works
+  only on Linux. On Windows and macOS, leave `headless=False`.
+
+### `LFV_PASSWORD` unset with the cache on
+
+No code reads `ENABLE_LFV_CACHE` yet, so the feature cache is always on. If `LFV_PASSWORD` is
+empty, the first run generates a random AES-256 key and writes it in plain form to
+`secure_vault/.master_key`. A password-derived key is stored in the same file. Either way:
+
+- Anyone who can read `secure_vault/` can decrypt the cache. On Windows, the `chmod 0o600`
+  doesn't restrict access, so keep the folder out of shared drives and backups.
+- Once `.master_key` exists, setting `LFV_PASSWORD` has no effect. To switch to a password,
+  clear the vault (**Clear Cache** in the app's Secure Feature Vault panel, or delete
+  `secure_vault/` while the app is closed). Then restart the app before analysing anything:
+  until the restart it keeps the old key in memory, and anything it caches can't be read later.
+- If `.master_key` is deleted or lost, the cached features can't be decrypted. They are
+  recomputed the next time a meeting is analysed. To move the cache to another machine,
+  use **Export Key**.
+
+### Recording consent
+
+Tell everyone in the meeting before you record it, and check that recording is legal where
+each participant is.
+
 ## Repository
 
 <https://github.com/anishkaagarwal/neuroscribe>
