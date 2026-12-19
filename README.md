@@ -86,6 +86,7 @@ python run_evaluation.py # evaluate the most recent processed meeting
 ```bash
 pip install numpy cryptography
 python tests/test_lfv.py   # Secure Feature Vault: store, retrieve, integrity check, delete, key export
+python tests/test_paths.py # paths.py: default and NEUROSCRIBE_RECORDINGS_DIR resolution, incl. Windows separators
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs this on every push and pull request,
