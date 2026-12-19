@@ -28,3 +28,19 @@ jobs:
 
       - name: Secure Feature Vault smoke test
         run: python tests/test_lfv.py
+
+      - name: Path resolution tests
+        run: python tests/test_paths.py
+
+  paths-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Standard library only; covers drive letters and backslash/forward-slash handling.
+      - name: Path resolution tests
+        run: python tests/test_paths.py
